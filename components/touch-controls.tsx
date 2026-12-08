@@ -12,6 +12,51 @@ import type { TouchButton, TouchControls } from "@/lib/games/types";
 const REPEAT_DELAY = 170; // ms hasta la primera repetición
 const REPEAT_EVERY = 50; // ms entre repeticiones
 const ACTION_LETTERS = ["A", "B"];
+// Iconos pixel-art 10×10 ("X" = píxel pintado) para los botones de acción.
+const ICONS: Record<NonNullable<TouchButton["icon"]>, string[]> = {
+  rotate: [
+    "..XXXXX...",
+    ".XX....XX.",
+    "XX...XXXXX",
+    "X.....XXX.",
+    "X......X..",
+    "X.........",
+    "XX.....XX.",
+    ".XX...XX..",
+    "..XXXXX...",
+    "..........",
+  ],
+  drop: [
+    "....XX....",
+    "....XX....",
+    "....XX....",
+    "....XX....",
+    "..XXXXXX..",
+    "...XXXX...",
+    "....XX....",
+    "..........",
+    "XXXXXXXXXX",
+    "..........",
+  ],
+};
+function PixelIcon({ name }: { name: NonNullable<TouchButton["icon"]> }) {
+  return (
+    <svg
+      className="touch-icon"
+      viewBox="0 0 10 10"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {ICONS[name].flatMap((row, y) =>
+        [...row].map((c, x) =>
+          c === "X" ? (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
+          ) : null,
+        ),
+      )}
+    </svg>
+  );
+}
 const DPAD: { dir: "up" | "down" | "left" | "right"; aria: string }[] = [
   { dir: "up", aria: "Arriba" },
   { dir: "left", aria: "Izquierda" },
@@ -142,7 +187,7 @@ export function TouchControls({ controls }: { controls: TouchControls }) {
                 className={`touch-btn action action-${letter.toLowerCase()}${down.has(id) ? " is-down" : ""}`}
                 {...handlers(id, button)}
               >
-                {letter}
+                {button.icon ? <PixelIcon name={button.icon} /> : letter}
               </button>
             );
           })}

@@ -1463,6 +1463,12 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--pixel);
   font-size: 14px;
 }
+.touch-icon {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px currentColor);
+}
 .touch-btn.action-a {
   color: #ffd0d8;
   background: rgba(255,0,110,0.28);
