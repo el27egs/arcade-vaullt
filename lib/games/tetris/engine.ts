@@ -68,12 +68,16 @@ const PIECES: (number[][] | null)[] = [
     [7, 7, 7],
     [0, 0, 0],
   ], // L
-  [
-    [8, 8, 8],
-    [8, 0, 8],
-    [8, 8, 8],
-  ], // N (tuerca)
+  // Pieza N (tuerca/dona) desactivada; para reactivarla descomenta esto y
+  // cambia PIECE_TYPES a 8.
+  // [
+  //   [8, 8, 8],
+  //   [8, 0, 8],
+  //   [8, 8, 8],
+  // ], // N (tuerca)
 ];
+// Cantidad de piezas que se sortean (1–7). Con la tuerca activa serían 8.
+const PIECE_TYPES = 7;
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const KICKS = [0, -1, 1, -2, 2];
 // ── Skins ─────────────────────────────────────────────────────────────────────
@@ -215,7 +219,7 @@ function createBoard(): Board {
   return Array.from({ length: ROWS }, () => new Array<number>(COLS).fill(0));
 }
 function randomPiece(): Piece {
-  const type = Math.floor(Math.random() * 8) + 1;
+  const type = Math.floor(Math.random() * PIECE_TYPES) + 1;
   const shape = PIECES[type]!.map((row) => [...row]);
   return {
     type,
@@ -338,6 +342,10 @@ export function createTetrisEngine(
   let next: Piece;
   let score: number;
   let lines: number;
+  // Velocidad de caída: 1.25x respecto al ritmo base (1000 ms − 90 ms por nivel).
+  const SPEED_FACTOR = 1.25;
+  const dropIntervalFor = (lvl: number) =>
+    Math.max(100, 1000 - (lvl - 1) * 90) / SPEED_FACTOR;
   let level: number;
   let dropInterval: number; // ms
   let dropAccum: number; // ms
@@ -356,7 +364,7 @@ export function createTetrisEngine(
     score = 0;
     lines = 0;
     level = 1;
-    dropInterval = 1000;
+    dropInterval = dropIntervalFor(1);
     dropAccum = 0;
     state = "playing";
     sentGameOver = false;
@@ -375,7 +383,7 @@ export function createTetrisEngine(
       lines += cleared;
       score += (LINE_SCORES[cleared] || 0) * level;
       level = Math.floor(lines / 10) + 1;
-      dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+      dropInterval = dropIntervalFor(level);
     }
     spawn();
   }
