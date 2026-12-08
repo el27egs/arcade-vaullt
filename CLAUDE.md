@@ -68,6 +68,11 @@ legibles en modo oscuro, e implementa los que falten. Puede haber skins extra (p
 TETRIS): se conservan después de los tres, nunca se borran. La referencia de qué juegos ya cumplen está
 en `references/game-with-themes.md`.
 
+Para que un juego **nuevo** se vea y juegue bien en el móvil usa el subagente `mobile-porter`
+(`.claude/agents/mobile-porter.md`): recibe **un** id de juego, audita el modo táctil, la pantalla
+vertical y el encaje en el alto visible según el SPEC 10, e implementa lo que falte. No toca los
+juegos que su referencia ya marca como ✅. La referencia está en `references/game-mobile-support.md`.
+
 - `spec` / `spec-impl` live in `.agents/skills/` (symlinked from `.claude/skills/`),
   pinned in `skills-lock.json`.
 - `add-game` lives in `.claude/skills/add-game/` (`SKILL.md` + `integration.md` with the
