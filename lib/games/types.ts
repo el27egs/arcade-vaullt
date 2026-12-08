@@ -36,6 +36,7 @@ export interface TouchButton {
   code: string; // "ArrowLeft", "Space", …
   label: string; // texto o símbolo visible: "←", "DISPARO"
   repeat?: boolean; // true: repite keydown a 170 ms y luego cada 50 ms
+  icon?: "rotate" | "drop"; // icono pixel-art en lugar de la letra A/B (solo botones de acción)
 }
 // Mando virtual de un juego: cruceta a la izquierda y 0–2 acciones a la derecha.
 export interface TouchControls {
