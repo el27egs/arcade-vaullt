@@ -109,7 +109,7 @@ en `references/game-with-themes.md`.
 - `lib/games/registry.ts` — `GAME_REGISTRY`: id → `Canvas`, `hud`, optional `skins`
   (persisted in `localStorage[storageKey]`) and `pauseOverlay` (`"full"` | `"compact"`).
   A game without an entry falls back to the mock player in `components/game-player.tsx`.
-  Optional `touch` (`TouchControls`: `dpad` + 0–2 `actions` shown as round A/B buttons, each a
+  Optional `touch` (`TouchControls`: `dpad` + 0–2 `actions`, drawn as the neon "Gamepad MK-II" of `references/gamepad-assets/` (SPEC 11): housing, d-pad with hub and round A (magenta) / B (cyan) buttons; always all four arrows and both buttons, the ones the game does not assign are dimmed and `disabled`; each a
   `TouchButton` with `code`, `label`, `repeat?`; plus `portrait?`, the touch canvas width/height
   ratio) turns on the touch mode, only with `(pointer: coarse)`. In that mode the nav, footer and
   React HUD are hidden, the CRT is sized to fit `100svh`, and `components/touch-controls.tsx` plus

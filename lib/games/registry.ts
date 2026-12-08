@@ -48,8 +48,8 @@ export const GAME_REGISTRY: Record<string, GameRegistryEntry> = {
         right: { code: "ArrowRight", label: "→", repeat: true },
       },
       actions: [
-        { code: "Space", label: "CAÍDA", icon: "drop" },
-        { code: "ArrowUp", label: "ROTAR", icon: "rotate" },
+        { code: "Space", label: "CAÍDA" },
+        { code: "ArrowUp", label: "ROTAR" },
       ],
       portrait: 420 / 600,
     },

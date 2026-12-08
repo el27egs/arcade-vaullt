@@ -2,7 +2,8 @@
 // Mando virtual táctil (SPEC 10). Cada botón despacha en window el mismo
 // keydown/keyup (e.code) que la tecla real, así los motores no cambian.
 // Solo se ve con puntero táctil: lo decide el CSS (.touch-pad + pointer: coarse).
-// Cruceta con flechas a la izquierda; acciones como botones redondos A (roja) y B (azul).
+// Gamepad MK-II (SPEC 11): cruceta a la izquierda y botones redondos A (magenta) y B (cyan).
+// Siempre se dibujan las cuatro flechas y A/B; lo que el juego no asigna va desactivado.
 import { useEffect, useRef, useState } from "react";
 import type {
   MouseEvent as ReactMouseEvent,
@@ -12,51 +13,13 @@ import type { TouchButton, TouchControls } from "@/lib/games/types";
 const REPEAT_DELAY = 170; // ms hasta la primera repetición
 const REPEAT_EVERY = 50; // ms entre repeticiones
 const ACTION_LETTERS = ["A", "B"];
-// Iconos pixel-art 10×10 ("X" = píxel pintado) para los botones de acción.
-const ICONS: Record<NonNullable<TouchButton["icon"]>, string[]> = {
-  rotate: [
-    "..XXXXX...",
-    ".XX....XX.",
-    "XX...XXXXX",
-    "X.....XXX.",
-    "X......X..",
-    "X.........",
-    "XX.....XX.",
-    ".XX...XX..",
-    "..XXXXX...",
-    "..........",
-  ],
-  drop: [
-    "....XX....",
-    "....XX....",
-    "....XX....",
-    "....XX....",
-    "..XXXXXX..",
-    "...XXXX...",
-    "....XX....",
-    "..........",
-    "XXXXXXXXXX",
-    "..........",
-  ],
-};
-function PixelIcon({ name }: { name: NonNullable<TouchButton["icon"]> }) {
-  return (
-    <svg
-      className="touch-icon"
-      viewBox="0 0 10 10"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      {ICONS[name].flatMap((row, y) =>
-        [...row].map((c, x) =>
-          c === "X" ? (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-          ) : null,
-        ),
-      )}
-    </svg>
-  );
-}
+// Flechas triangulares de la cruceta (viewBox 24×24, del gamepad MK-II).
+const ARROWS = {
+  up: "M12 4 L20 16 L4 16 Z",
+  right: "M8 4 L20 12 L8 20 Z",
+  down: "M4 8 L20 8 L12 20 Z",
+  left: "M16 4 L16 20 L4 12 Z",
+} as const;
 const DPAD: { dir: "up" | "down" | "left" | "right"; aria: string }[] = [
   { dir: "up", aria: "Arriba" },
   { dir: "left", aria: "Izquierda" },
@@ -151,11 +114,11 @@ export function TouchControls({ controls }: { controls: TouchControls }) {
     onContextMenu: (e: ReactMouseEvent) => e.preventDefault(),
   });
   return (
-    <div className="touch-pad" aria-label="Mando táctil">
+    <div className="touch-pad" role="group" aria-label="Mando táctil">
       <div className="touch-dpad">
+        {/* Siempre las cuatro teclas: la que el juego no asigna va desactivada. */}
         {DPAD.map(({ dir, aria }) => {
           const button = controls.dpad[dir];
-          if (!button) return null;
           const id = `dpad-${dir}`;
           return (
             <button
@@ -163,36 +126,44 @@ export function TouchControls({ controls }: { controls: TouchControls }) {
               type="button"
               tabIndex={-1}
               aria-label={aria}
-              className={`touch-btn dpad-${dir}${down.has(id) ? " is-down" : ""}`}
-              {...handlers(id, button)}
+              disabled={!button}
+              className={`touch-btn dpad-${dir}${down.has(id) ? " is-down" : ""}${button ? "" : " is-off"}`}
+              {...(button ? handlers(id, button) : {})}
             >
-              {button.label}
+              <svg className="dp-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ARROWS[dir]} fill="currentColor" />
+              </svg>
+            </button>
+          );
+        })}
+        <div className="dp-hub" aria-hidden="true">
+          <span className="dp-hub-gem" />
+        </div>
+      </div>
+      <div className="touch-actions">
+        {/* Siempre A y B. A (acción principal) a la derecha y B a su izquierda. */}
+        {ACTION_LETTERS.map((letter, i) => {
+          const button = controls.actions[i];
+          const id = `action-${i}`;
+          return (
+            <button
+              key={id}
+              type="button"
+              tabIndex={-1}
+              disabled={!button}
+              aria-label={
+                button ? `${letter}: ${ariaFor(button.label)}` : letter
+              }
+              title={button?.label}
+              className={`touch-btn action action-${letter.toLowerCase()}${down.has(id) ? " is-down" : ""}${button ? "" : " is-off"}`}
+              {...(button ? handlers(id, button) : {})}
+            >
+              <span className="ab-ring" aria-hidden="true" />
+              <span className="ab-letter">{letter}</span>
             </button>
           );
         })}
       </div>
-      {controls.actions.length > 0 && (
-        <div className="touch-actions">
-          {/* A (acción principal) a la derecha y B a su izquierda. */}
-          {controls.actions.map((button, i) => {
-            const id = `action-${i}`;
-            const letter = ACTION_LETTERS[i] ?? String(i + 1);
-            return (
-              <button
-                key={id}
-                type="button"
-                tabIndex={-1}
-                aria-label={`${letter}: ${ariaFor(button.label)}`}
-                title={button.label}
-                className={`touch-btn action action-${letter.toLowerCase()}${down.has(id) ? " is-down" : ""}`}
-                {...handlers(id, button)}
-              >
-                {button.icon ? <PixelIcon name={button.icon} /> : letter}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
