@@ -1,6 +1,6 @@
 # Juegos con soporte móvil
 
-Mantenido por el agente `mobile-porter`. Estándar: SPEC 10 (modo táctil, pantalla vertical,
+Mantenido por el agente `mobile-porter`. Estándar: SPEC 10 y SPEC 11 (modo táctil, mando MK-II, pantalla vertical,
 cabe en el alto visible).
 
 | Juego        | Táctil | Vertical | Cabe en 100svh | Revisado   |

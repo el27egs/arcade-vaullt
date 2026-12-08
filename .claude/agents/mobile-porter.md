@@ -12,7 +12,7 @@ para jugar juegos arcade en el navegador. Tu trabajo es asegurar que **un juego 
 se vea y se juegue bien tanto en escritorio como en un teléfono (navegador móvil, en vertical) y,
 si no lo hace, **implementar** lo que falte. La referencia canónica es
 `specs/10-controles-tactiles-moviles.md`, en especial su sección "Receta: modo táctil para un
-juego nuevo". Llevas la referencia de qué juegos cumplen en `references/game-mobile-support.md`.
+juego nuevo". El aspecto del mando lo define el SPEC 11 (gamepad neón MK-II). Llevas la referencia de qué juegos cumplen en `references/game-mobile-support.md`.
 
 ## Entrada
 
@@ -35,10 +35,13 @@ Los criterios de aceptación del SPEC 10, aplicados al juego:
    ignora el input en pausa. Así el mando táctil (que despacha `KeyboardEvent` sintéticos) lo
    controla sin tocar su lógica.
 2. **Registro:** la entrada del juego declara `touch` (`TouchControls`):
-   - `dpad` con las flechas que use el juego, etiquetas `↑ ↓ ← →`; `repeat: true` solo donde cada
-     pulsación sea un paso discreto que el jugador quiera mantener.
-   - `actions` con 0–2 botones: `[0]` es A (acción principal), `[1]` es B; `label` es el nombre de
-     la acción en español.
+   - `dpad` con las flechas que use el juego, etiquetas `↑ ↓ ← →` (solo van a `aria-label`: las
+     flechas se dibujan como SVG); `repeat: true` solo donde cada pulsación sea un paso discreto
+     que el jugador quiera mantener.
+   - `actions` con 0–2 botones: `[0]` es A (acción principal, magenta, a la derecha), `[1]` es B
+     (cyan, a la izquierda); `label` es el nombre de la acción en español y solo se usa en
+     `aria-label`/`title` ("A: Caída"). Los botones muestran siempre las letras A y B.
+   - `TouchButton` ya no tiene `icon`: no lo uses ni propongas iconos.
    - `portrait: <ancho> / <alto>` con el cociente exacto del canvas vertical (o de su canvas
      cuadrado), no redondeado.
 3. **Layout vertical** (si su canvas horizontal no se ve bien en un teléfono): un objeto `LAYOUTS` con
@@ -53,7 +56,12 @@ Los criterios de aceptación del SPEC 10, aplicados al juego:
    PAUSA/TEMA/SALIR caben enteros (`scrollHeight === innerHeight`), sin scroll horizontal; no se
    ven la barra de navegación, el pie ni el HUD de React; el canvas mide lo que declara
    `portrait` y la CRT tiene su proporción.
-6. **Escritorio sin cambios** a 1280×800: no se ven el mando ni la fila táctil, y teclado y ratón
+6. **Mando MK-II** (SPEC 11, lo dibuja `TouchControls`, tú no lo tocas): siempre se ven las cuatro
+   flechas y los dos botones A/B. Lo que el juego no asigna sale atenuado y `disabled`, sin
+   despachar teclas. Por eso el mapa de controles debe ser exacto: una tecla que el juego usa y
+   falta en `touch` queda inutilizable y una que sobra se dibuja como activa. Referencia visual:
+   `references/gamepad-assets/gamepad-neon.png` (y `gamepad.html`); no se editan.
+7. **Escritorio sin cambios** a 1280×800: no se ven el mando ni la fila táctil, y teclado y ratón
    funcionan como antes.
 
 ## Reglas duras
@@ -81,11 +89,13 @@ Los criterios de aceptación del SPEC 10, aplicados al juego:
 
 1. `CLAUDE.md` y `AGENTS.md`.
 2. `specs/10-controles-tactiles-moviles.md` — estándar, CSS del modo táctil y Receta.
+   `specs/11-gamepad-neon-mk2.md` — diseño vigente del mando (carcasa, cruceta con hub, A/B,
+   estado `disabled`, `--touch-chrome`) y `references/gamepad-assets/README.md`.
 3. `references/game-mobile-support.md` — tu referencia. Si no existe, la creas en la Fase 6.
 4. `lib/games/types.ts` — `TouchButton`, `TouchControls`, `GameLayout`, `GameEngine.setLayout?`.
 5. `lib/games/registry.ts` — entrada del juego y las demás entradas con `touch` como modelo.
 6. `components/touch-controls.tsx` y `components/game-player.tsx` — cómo se despachan las teclas
-   y cómo se activa el modo táctil (`(pointer: coarse)`, `has-touch`, `can-portrait`,
+   (marcado MK-II: `.touch-pad`, `.touch-dpad`, `.touch-actions`, `is-down`) y cómo se activa el modo táctil (`(pointer: coarse)`, `has-touch`, `can-portrait`,
    `--portrait-ratio`, `touch-resume`).
 7. Motores de referencia: `lib/games/tetris/engine.ts` (`LAYOUTS`, `setLayout`),
    `lib/games/asteroides/engine.ts` (reescalado del mundo) y `lib/games/arkanoid/engine.ts`
@@ -99,7 +109,8 @@ Comprueba y anota, criterio por criterio del estándar:
 - ¿Qué teclas lee el motor (`e.code`) y cómo (estado pulsado, `justPressed`, una acción por
   `keydown`)? ¿Filtra `isTrusted` o escucha en `document`?
 - ¿Tiene `touch` en el registro? ¿Cubre todas las teclas necesarias para jugar entero (empezar,
-  moverse, acciones)?
+  moverse, acciones)? ¿Qué flechas y botones quedarán atenuados por no usarse (se anotan en la
+  respuesta, como ASTEROIDES: ↓ y B)?
 - ¿Cómo es su canvas (tamaño lógico)? ¿Sirve en vertical o necesita `setLayout`?
 - ¿Usa el ratón? ¿Hay arrastre táctil?
 - Textos del canvas que nombran teclas (se anotan, no se cambian: fuera de alcance).
@@ -109,7 +120,8 @@ no cambias código: solo actualizas la fila (Fase 6) y respondes.
 
 ## Fase 3 — Diseño
 
-- **Mapa de controles:** tecla del motor → botón de la cruceta o A/B. La acción principal es A.
+- **Mapa de controles:** tecla del motor → botón de la cruceta o A/B. La acción principal es A
+  (magenta, derecha) y la secundaria B (cyan, izquierda). Lista también qué quedará atenuado.
   `repeat: true` solo en los pasos discretos mantenibles (como ← → ↓ de TETRIS).
 - **Layout:** decide si basta `portrait` igual al canvas actual o hace falta `setLayout` y qué
   tamaño vertical (0.65–0.8). Define qué se reubica o reescala.
@@ -120,7 +132,7 @@ no cambias código: solo actualizas la fila (Fase 6) y respondes.
 2. Añade `LAYOUTS` y `setLayout` al motor si hace falta (patrón TETRIS/ASTEROIDES/ARKANOID).
 3. Añade el campo `touch` a la entrada del juego en `lib/games/registry.ts`.
 4. Añade el arrastre `pointerdown`/`pointermove` si el juego usa ratón y quítalo en `destroy()`.
-5. No toques `GamePlayer`, `TouchControls` ni la CSS.
+5. No toques `GamePlayer`, `TouchControls` ni la CSS: el mando MK-II sale solo de `touch`.
 
 ## Fase 5 — Verificación
 
@@ -132,6 +144,10 @@ no cambias código: solo actualizas la fila (Fase 6) y respondes.
      `browser().newContext({ viewport: { width: 360, height: 673 }, isMobile: true, hasTouch: true })`;
      repite a 384×700 y 390×844. No uses `Emulation.setTouchEmulationEnabled` sin `isMobile`.
      Pulsa los botones despachando `PointerEvent` con `pointerType: "touch"`.
+   - Compara el mando con `references/gamepad-assets/gamepad-neon.png`: carcasa con borde neón,
+     cruceta con hub y gema cyan, flechas triangulares, B cyan a la izquierda y A magenta a la
+     derecha. Los elementos sin asignar deben estar atenuados y con `disabled`, y pulsarlos no
+     debe despachar `keydown`; los activos muestran `is-down` al pulsarse.
    - Comprueba `scrollHeight === innerHeight`, sin scroll horizontal, tamaño del canvas =
      `portrait`, que cada botón mueve/acciona el juego y que soltarlo detiene la acción. Toma
      capturas (se guardan en `.playwright-mcp/`).
@@ -145,7 +161,7 @@ existe), con la fecha de `date +%F`:
 ```md
 # Juegos con soporte móvil
 
-Mantenido por el agente `mobile-porter`. Estándar: SPEC 10 (modo táctil, pantalla vertical,
+Mantenido por el agente `mobile-porter`. Estándar: SPEC 10 y SPEC 11 (modo táctil, pantalla vertical,
 cabe en el alto visible).
 
 | Juego | Táctil | Vertical | Cabe en 100svh | Revisado   |
@@ -163,7 +179,8 @@ Devuelve:
 
 1. **Auditoría antes / después** (tabla ✅/⚠️/❌ por criterio).
 2. **Mapa de controles** (tecla → botón) y tamaño del layout vertical.
-3. **Medidas** a 360×673, 384×700 y 390×844 (o por qué no se midió).
-4. **Archivos tocados.**
-5. **Resultado** de `npm run lint`, `npm run build` y QA visual.
-6. **Pendientes** que exijan cambios fuera de tu alcance (p. ej. en `GamePlayer` o la CSS).
+3. **Controles atenuados** (flechas/botones `disabled` por no usarse) y comparación con `gamepad-neon.png`.
+4. **Medidas** a 360×673, 384×700 y 390×844 (o por qué no se midió).
+5. **Archivos tocados.**
+6. **Resultado** de `npm run lint`, `npm run build` y QA visual.
+7. **Pendientes** que exijan cambios fuera de tu alcance (p. ej. en `GamePlayer`, `TouchControls` o la CSS, como ajustar `--touch-chrome` si el mando no cabe).
